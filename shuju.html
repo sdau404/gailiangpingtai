@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>遗传评估数据 - 山东省奶牛遗传改良信息服务平台</title>
+    <!-- 图标库 -->
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- ECharts -->
+    <script src="assets/js/echarts.min.js">
+    </script>
+    <style>
+        :root {
+            --clr-dark: #1a1a2e;
+            --clr-dark-secondary: #222831;
+            --clr-cream: #faf7f2;
+            --clr-white: #ffffff;
+            --clr-green: #7cb342;
+            --clr-green-hover: #9ccc65;
+            --clr-green-dark: #558b2f;
+            --clr-gray: #666666;
+            --clr-gray-light: #999999;
+            --clr-border: #e0dcd5;
+            --clr-overlay: rgba(0, 0, 0, 0.55);
+            --clr-shadow: rgba(0, 0, 0, 0.08);
+            --clr-shadow-hover: rgba(0, 0, 0, 0.16);
+            --clr-blue: #2980b9;
+            --clr-blue-light: #3498db;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-btn: 30px;
+            --transition-fast: 0.2s ease;
+            --transition-smooth: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-bounce: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            --shadow-card: 0 2px 12px var(--clr-shadow);
+            --shadow-card-hover: 0 8px 30px var(--clr-shadow-hover);
+            --shadow-nav: 0 4px 20px rgba(0, 0, 0, 0.15);
+            --font-heading: 'Microsoft Yahei', 'PingFang SC', 'Helvetica Neue', sans-serif;
+            --max-width: 1200px;
+            --header-height: 68px;
+        }
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            font-family: var(--font-heading);
+            background-color: var(--clr-cream);
+            color: var(--clr-dark);
+            line-height: 1.7;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 90%;
+            max-width: var(--max-width);
+            margin: 0 auto;
+        }
+
+        /* ============ 头部导航 ============ */
+        .header {
+            background-color: var(--clr-dark);
+            color: #fff;
+            padding: 0;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            height: var(--header-height);
+            box-shadow: var(--shadow-nav);
+        }
+        .header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 100%;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: inherit;
+            gap: 12px;
+        }
+
+        .logo-img {
+            height: 42px;
+        }
+
+        .site-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .logo h1 {
+            color: #fff;
+            font-size: 30px;
+            font-weight: 700;
+            white-space: nowrap;
+            letter-spacing: 0.5px;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+        .nav ul {
+            display: flex;
+            list-style: none;
+            gap: 6px;
+            align-items: center;
+        }
+        .nav a {
+            color: #e0dcd5;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            padding: 10px 16px;
+            border-radius: var(--radius-sm);
+            transition: all var(--transition-fast);
+            position: relative;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+        .nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            left: 50%;
+            transform: translateX(-50%) scaleX(0);
+            width: 20px;
+            height: 2.5px;
+            background-color: var(--clr-green);
+            border-radius: 2px;
+            transition: transform var(--transition-smooth);
+        }
+        .nav a:hover {
+            color: #fff;
+            background-color: rgba(255, 255, 255, 0.07);
+        }
+        .nav a:hover::after {
+            transform: translateX(-50%) scaleX(1);
+        }
+        .nav a.active {
+            color: #fff;
+            background-color: rgba(124, 179, 66, 0.2);
+            font-weight: 600;
+        }
+        .nav a.active::after {
+            transform: translateX(-50%) scaleX(1);
+            width: 28px;
+            background-color: var(--clr-green);
+        }
+        #mobileBtn {
+            display: none;
+            background: none;
+            border: none;
+            color: #f8f5f0;
+            font-size: 26px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            transition: all var(--transition-fast);
+            z-index: 1001;
+        }
+        #mobileBtn:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--clr-green);
+        }
+
+        /* 移动端菜单 */
+        .mobileMenu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            height: 100vh;
+            height: 100dvh;
+            background-color: var(--clr-dark-secondary);
+            z-index: 1002;
+            transform: translateX(-100%);
+            transition: transform var(--transition-smooth);
+            box-shadow: 4px 0 30px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        .mobileMenu.show {
+            transform: translateX(0);
+        }
+        .mobileMenu .menuHeader {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            flex-shrink: 0;
+        }
+        .mobileMenu .menuHeader h3 {
+            color: #f8f5f0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .mobileMenu #closeBtn {
+            background: none;
+            border: none;
+            color: #ccc;
+            font-size: 22px;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 6px;
+            transition: all var(--transition-fast);
+        }
+        .mobileMenu #closeBtn:hover {
+            color: #fff;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        .mobileMenu ul {
+            list-style: none;
+            padding: 12px 0;
+            flex: 1;
+        }
+        .mobileMenu ul li {
+            margin: 2px 0;
+        }
+        .mobileMenu ul a {
+            display: block;
+            color: #d5d0c8;
+            text-decoration: none;
+            padding: 14px 24px;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all var(--transition-fast);
+            border-left: 3px solid transparent;
+            letter-spacing: 0.4px;
+        }
+        .mobileMenu ul a:hover {
+            color: #fff;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-left-color: var(--clr-green);
+            padding-left: 28px;
+        }
+        .menuOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1001;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--transition-smooth);
+        }
+        .menuOverlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* ============ 面包屑 ============ */
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 22px 0 10px;
+            font-size: 14px;
+            color: var(--clr-gray-light);
+            flex-wrap: wrap;
+        }
+        .breadcrumb a {
+            color: var(--clr-gray);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color var(--transition-fast);
+        }
+        .breadcrumb a:hover {
+            color: var(--clr-green-dark);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+        .breadcrumb span.separator {
+            color: #ccc;
+            user-select: none;
+            font-weight: 300;
+        }
+        .breadcrumb span.active {
+            color: var(--clr-dark);
+            font-weight: 600;
+            pointer-events: none;
+        }
+
+        /* ============ 页面标题 ============ */
+        .pageTitle {
+            font-size: 30px;
+            text-align: center;
+            margin: 10px 0 36px;
+            color: var(--clr-dark);
+            font-weight: 700;
+            position: relative;
+            padding-bottom: 18px;
+            letter-spacing: 0.5px;
+        }
+        .pageTitle::after {
+            content: "";
+            display: block;
+            width: 70px;
+            height: 3.5px;
+            background: linear-gradient(to right, var(--clr-green), var(--clr-green-hover));
+            margin: 0 auto;
+            border-radius: 3px;
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* ============ 卡片面板 ============ */
+        .panel {
+            background-color: var(--clr-white);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-card);
+            padding: 24px 28px;
+            margin-bottom: 28px;
+            animation: fadeInUp 0.45s ease forwards;
+        }
+        .panel:nth-child(2) {
+            animation-delay: 0.05s;
+        }
+        .panel:nth-child(3) {
+            animation-delay: 0.1s;
+        }
+        .panel h3 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--clr-dark);
+            margin-bottom: 18px;
+            position: relative;
+            padding-left: 14px;
+        }
+        .panel h3::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 4px;
+            bottom: 4px;
+            width: 4px;
+            background-color: var(--clr-green);
+            border-radius: 3px;
+        }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 42px;
+        }
+        .panel-header h3 {
+            margin-bottom: 0;
+        }
+
+        /* ============ 表单样式 ============ */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            align-items: end;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .form-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--clr-gray);
+            letter-spacing: 0.2px;
+        }
+        .form-group select,
+        .form-group input[type="date"],
+        .form-group input[type="text"] {
+            width: 100%;
+            border: 1.5px solid var(--clr-border);
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            font-size: 14px;
+            font-family: var(--font-heading);
+            color: var(--clr-dark);
+            background-color: #fdfcf9;
+            transition: all var(--transition-fast);
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+        .form-group select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
+            cursor: pointer;
+        }
+        .form-group select:focus,
+        .form-group input:focus {
+            border-color: var(--clr-green);
+            box-shadow: 0 0 0 3px rgba(124, 179, 66, 0.1);
+            background-color: #fff;
+        }
+        .form-group input[type="date"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+            opacity: 0.6;
+        }
+        .date-range {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .date-range span {
+            color: var(--clr-gray-light);
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            align-items: end;
+            height: 100%;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 22px;
+            border-radius: var(--radius-btn);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-bounce);
+            border: none;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+            font-family: var(--font-heading);
+            text-decoration: none;
+        }
+        .btn-primary {
+            background-color: var(--clr-green);
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background-color: var(--clr-green-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(124, 179, 66, 0.35);
+        }
+        .btn-outline {
+            background-color: #fff;
+            color: var(--clr-gray);
+            border: 1.5px solid var(--clr-border);
+        }
+        .btn-outline:hover {
+            background-color: #f5f2ec;
+            border-color: #ccc;
+            transform: translateY(-2px);
+        }
+        .btn-sm {
+            padding: 7px 16px;
+            font-size: 13px;
+            border-radius: 20px;
+        }
+        .btn-xs {
+            padding: 5px 12px;
+            font-size: 12px;
+            border-radius: 16px;
+            font-weight: 500;
+        }
+        .btn-link {
+            background: none;
+            color: var(--clr-green-dark);
+            padding: 4px 8px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            font-family: var(--font-heading);
+            font-size: 13px;
+            transition: color var(--transition-fast);
+            text-decoration: none;
+        }
+        .btn-link:hover {
+            color: var(--clr-green);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        /* ============ 表格 ============ */
+        .table-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--clr-border);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #fff;
+            font-size: 14px;
+            min-width: 700px;
+        }
+        thead tr {
+            background-color: var(--clr-dark);
+        }
+        thead th {
+            color: #f8f5f0;
+            padding: 13px 16px;
+            text-align: left;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+            font-size: 13px;
+        }
+        tbody tr {
+            border-bottom: 1px solid #eee;
+            transition: background-color var(--transition-fast);
+        }
+        tbody tr:hover {
+            background-color: #f9f7f2;
+            box-shadow: 0 1px 8px rgba(0,0,0,0.05);
+        }
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+        tbody td {
+            padding: 12px 16px;
+            color: var(--clr-dark);
+            vertical-align: middle;
+        }
+        .highlight-value {
+            color: var(--clr-green-dark);
+            font-weight: 700;
+        }
+        .text-muted {
+            color: var(--clr-gray-light);
+            font-size: 13px;
+        }
+
+        /* ============ 分页 ============ */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+        /* 分页页码容器 - 强制横向排列 */
+        #page-numbers {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 6px;
+        }
+        .pagination button {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1.5px solid var(--clr-border);
+            background-color: #fff;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--clr-gray);
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-heading);
+        }
+        .pagination button:hover {
+            background-color: #f5f2ec;
+            border-color: #ccc;
+        }
+        .pagination button.active {
+            background-color: var(--clr-green);
+            border-color: var(--clr-green);
+            color: #fff;
+            font-weight: 700;
+        }
+        .pagination button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .pagination .ellipsis {
+            width: 36px;
+            text-align: center;
+            color: var(--clr-gray-light);
+            user-select: none;
+        }
+        /* 跳转输入框样式 */
+        .page-jump {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 13px;
+            color: var(--clr-gray);
+            margin-left: 8px;
+        }
+
+        .page-jump input {
+            width: 60px;
+            padding: 4px 6px;
+            border: 1.5px solid var(--clr-border);
+            border-radius: 4px;
+            text-align: center;
+            font-size: 13px;
+        }
+        /* ============ 图表网格 ============ */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        .chart-card {
+            background-color: #fff;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--clr-border);
+            padding: 16px;
+            overflow-x: auto;          /* 内容过宽时出现横向滚动条 */
+            overflow-y: visible;       /* 垂直方向正常显示 */
+            min-width: 0;              /* 防止 flex/grid 子项撑开容器 */
+        }
+
+
+        .chart-card h4 {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--clr-dark);
+            margin-bottom: 8px;
+            letter-spacing: 0.2px;
+        }
+        .chart-inner {
+            width: 100%;
+            height: 280px;
+            min-width: 0;              /* 同上，允许收缩 */
+        }
+
+        /* ============ 模态框 ============ */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--transition-smooth);
+        }
+        .modal-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-dialog {
+            width: 90%;
+            max-width: 720px;
+            max-height: 85vh;
+            background-color: #fff;
+            border-radius: var(--radius-md);
+            box-shadow: 0 12px 50px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: translateY(20px);
+            transition: transform var(--transition-smooth);
+        }
+        .modal-overlay.show .modal-dialog {
+            transform: translateY(0);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            border-bottom: 1px solid #eee;
+            flex-shrink: 0;
+        }
+        .modal-header h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--clr-dark);
+        }
+        .modal-header button {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--clr-gray-light);
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: all var(--transition-fast);
+        }
+        .modal-header button:hover {
+            color: var(--clr-dark);
+            background-color: #f0ece5;
+        }
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .modal-footer {
+            padding: 14px 24px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        .modal-footer .btn {
+            padding: 9px 24px;
+            font-size: 14px;
+        }
+
+        /* 详情卡片 */
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .detail-item {
+            background-color: #faf7f2;
+            border-radius: var(--radius-sm);
+            padding: 16px 12px;
+            text-align: center;
+            border: 1px solid #ece7dd;
+        }
+        .detail-item .detail-label {
+            font-size: 12px;
+            color: var(--clr-gray-light);
+            margin-bottom: 4px;
+            letter-spacing: 0.2px;
+        }
+        .detail-item .detail-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--clr-dark);
+        }
+        .detail-value.accent {
+            color: var(--clr-green-dark);
+        }
+
+        /* 进度条 */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #e8e4df;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 16px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--clr-green), var(--clr-green-hover));
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+        .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 3px solid #e8e4df;
+            border-top-color: var(--clr-green);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ============ 页脚 ============ */
+        .footer {
+            background-color: var(--clr-dark);
+            color: #f8f5f0;
+            padding: 40px 0 0;
+            margin-top: auto;
+        }
+        .footerWrap {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 30px;
+            padding-bottom: 28px;
+        }
+        .footerLeft {
+            flex: 1.4;
+            min-width: 260px;
+        }
+        .footerLeft .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .footerLeft .logo i {
+            font-size: 24px;
+            color: var(--clr-green);
+        }
+        .footerLeft .logo h1 {
+            font-size: 20px;
+            color: #f8f5f0;
+            font-weight: 700;
+        }
+        .footerLeft p {
+            font-size: 14px;
+            color: #b0aca5;
+            line-height: 1.7;
+            max-width: 360px;
+        }
+        .footerGroup {
+            flex: 1;
+            min-width: 160px;
+        }
+        .footerGroup h3 {
+            font-size: 16px;
+            margin-bottom: 14px;
+            color: #f8f5f0;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        .footerGroup h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 30px;
+            height: 2px;
+            background-color: var(--clr-green);
+            border-radius: 2px;
+        }
+        .footerGroup ul {
+            list-style: none;
+        }
+        .footerGroup li {
+            margin-bottom: 9px;
+            font-size: 14px;
+            color: #b0aca5;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .footerGroup li i {
+            color: var(--clr-green);
+            font-size: 13px;
+            width: 16px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        .footerGroup a {
+            color: #b0aca5;
+            text-decoration: none;
+            transition: all var(--transition-fast);
+            font-size: 14px;
+        }
+        .footerGroup a:hover {
+            color: var(--clr-green-hover);
+            padding-left: 4px;
+        }
+        .copyright {
+            width: 100%;
+            text-align: center;
+            padding: 16px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 13px;
+            color: #888;
+            letter-spacing: 0.3px;
+        }
+
+        /* ============ 响应式 ============ */
+        @media (max-width: 1024px) {
+            .form-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+            .detail-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .pageTitle {
+                font-size: 26px;
+            }
+        }
+        @media (max-width: 768px) {
+            .header {
+                height: 58px;
+            }
+            .nav {
+                display: none;
+            }
+            #mobileBtn {
+                display: block;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .date-range {
+                flex-wrap: wrap;
+            }
+            .btn-group {
+                flex-wrap: wrap;
+            }
+            .pageTitle {
+                font-size: 23px;
+                margin: 8px 0 24px;
+                padding-bottom: 14px;
+            }
+            .pageTitle::after {
+                width: 50px;
+                height: 3px;
+            }
+            .breadcrumb {
+                padding: 14px 0 6px;
+                font-size: 13px;
+            }
+            .panel {
+                padding: 16px 18px;
+                margin-bottom: 20px;
+            }
+            .panel h3 {
+                font-size: 17px;
+            }
+            .chart-inner {
+                height: 240px;
+            }
+            .detail-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+            .detail-item {
+                padding: 12px 8px;
+            }
+            .detail-item .detail-value {
+                font-size: 15px;
+            }
+            .modal-dialog {
+                max-width: 95%;
+                max-height: 90vh;
+            }
+            .footerWrap {
+                flex-direction: column;
+                gap: 24px;
+                padding-bottom: 20px;
+            }
+            .footerLeft {
+                min-width: auto;
+            }
+            .footerLeft p {
+                max-width: 100%;
+            }
+            .footerGroup {
+                min-width: auto;
+            }
+            .footer {
+                padding: 28px 0 0;
+            }
+            .copyright {
+                font-size: 12px;
+                padding: 12px 0;
+            }
+            table {
+                min-width: 550px;
+                font-size: 12px;
+            }
+            thead th,
+            tbody td {
+                padding: 10px 10px;
+            }
+        }
+        @media (max-width: 420px) {
+            .container {
+                width: 94%;
+            }
+            .pageTitle {
+                font-size: 20px;
+            }
+            .detail-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+            }
+            .detail-item {
+                padding: 10px 6px;
+            }
+            .detail-item .detail-value {
+                font-size: 14px;
+            }
+            .mobileMenu {
+                width: 260px;
+            }
+            .btn {
+                padding: 8px 16px;
+                font-size: 13px;
+            }
+            .pagination button {
+                width: 30px;
+                height: 30px;
+                font-size: 12px;
+            }
+        }
+
+        @media print {
+            .header,
+            .footer,
+            .mobileMenu,
+            .menuOverlay,
+            #mobileBtn,
+            .modal-overlay {
+                display: none !important;
+            }
+            body {
+                background: #fff;
+            }
+            .panel {
+                box-shadow: none;
+                break-inside: avoid;
+                border: 1px solid #ddd;
+            }
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .sort-icon {
+            margin-left: 5px;
+            font-size: 12px;
+            color: #999;
+        }
+        th[data-sort]:hover {
+            background-color: #f0f0f0;
+        }
+        .page-jump {
+            margin-left: 10px;
+            font-size: 13px;
+        }
+        .page-jump input {
+            width: 50px;
+            text-align: center;
+            padding: 4px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background: white;
+            margin: 10% auto;
+            padding: 20px;
+           border-radius: 8px;
+            width: 400px;
+            max-width: 90%;
+        }
+        .close-modal {
+            float: right;
+            cursor: pointer;
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部导航 -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <img src="assets/image/logo.png" alt="平台Logo" class="logo-img">
+                <h1>山东省奶牛遗传改良信息服务平台</h1>
+            </div>
+            <nav class="nav">
+                <ul>
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="jieshao.html">介绍</a></li>
+                    <li><a href="shangchuan.html">数据上传</a></li>
+                    <li><a href="shuju.html" class="active">结果查询</a></li>
+                    <li><a href="jieshao.html#section1">联系我们</a></li>
+                </ul>
+            </nav>
+            <button id="mobileBtn" aria-label="打开菜单">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- 移动端菜单 -->
+    <div class="mobileMenu" id="mobileMenu">
+        <div class="menuHeader">
+            <h3>菜单导航</h3>
+            <button id="closeBtn" aria-label="关闭菜单"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <ul>
+            <li><a href="index.html">首页</a></li>
+            <li><a href="shuju.html">遗传评估数据</a></li>
+            <li><a href="show.html">优良牛种展览</a></li>
+            <li><a href="tuandui.html">科研团队</a></li>
+            <li><a href="upload.html">数据上传</a></li>
+        </ul>
+    </div>
+    <div class="menuOverlay" id="menuOverlay"></div>
+
+    <!-- 主内容 -->
+    <main class="container">
+        <!-- 面包屑导航 -->
+        <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="index.html">首页</a>
+            <span class="separator">›</span>
+            <span class="active">遗传评估数据</span>
+        </nav>
+
+        <h2 class="pageTitle">遗传评估数据</h2>
+
+        <!-- 数据查询面板【已优化奶牛专用筛选】 -->
+    <div class="panel">
+        <div class="panel-header">
+            <h3>遗传数据筛选查询</h3>
+            <button id="reset-all-btn" class="btn btn-outline btn-sm" type="button">
+                <i class="fa-solid fa-eraser"></i> 重置全部筛选
+            </button>
+        </div>
+        <form id="data-query-form" class="form-grid" onsubmit="return false;">
+            
+            <div class="form-group">
+                <label for="farm-select"><i class="fa-solid fa-house-chimney"></i> 所属牧场</label>
+                <select id="farm-select">
+                    <option value="all">全部牧场</option>
+                    <option value="dezhou">德州视界</option>
+                    <option value="huaao">华澳大地</option>
+                    <option value="linqing">临清乳泰</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label><i class="fa-solid fa-calendar-days"></i> 测定时间范围</label>
+                <div class="date-range">
+                    <input type="date" id="start-date" value="2024-01-01">
+                    <span>至</span>
+                    <input type="date" id="end-date" value="2025-03-01">
+                </div>
+            </div>
+
+        <!--    <div class="form-group">
+                <label><i class="fa-solid fa-chart-line"></i> 产奶GEBV范围</label>
+                <div class="date-range">
+                    <input type="number" id="gebv-milk-min" placeholder="最小值" step="0.01">
+                    <span>-</span>
+                    <input type="number" id="gebv-milk-max" placeholder="最大值" step="0.01">
+                </div>
+            </div>-->
+            <div class="form-group">
+                <label for="individual-id"><i class="fa-solid fa-hashtag"></i> 奶牛个体ID</label>
+                <div class="btn-group">
+                    <input type="text" id="individual-id" placeholder="输入奶牛ID ">
+                    <button type="submit" id="search-btn" class="btn btn-primary btn-sm">
+                        <i class="fa-solid fa-magnifying-glass"></i> 查询
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+        <!-- 查询结果【表头替换奶牛性状】 -->
+        <div class="panel">
+            <div class="panel-header">
+                <h3>查询结果</h3>
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                    <span id="result-count" class="text-muted">共 156 条记录</span>
+                    <button id="export-data-btn" class="btn btn-primary btn-sm">
+                        <i class="fa-solid fa-download"></i> 导出数据
+                    </button>
+                </div>
+            </div>
+        </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th data-sort="id">个体ID <i class="sort-icon fa-solid fa-sort"></i></th>
+                            <th data-sort="farm">牧场名称 <i class="sort-icon fa-solid fa-sort"></i></th>
+                            <th data-sort="birthday">出生日期 <i class="sort-icon fa-solid fa-sort"></i></th>
+                            <th data-sort="gender">胎次 <i class="sort-icon fa-solid fa-sort"></i></th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="result-table-body"></tbody>
+                </table>
+            </div>
+            <!-- 分页 -->
+        <div class="pagination" id="pagination-container">
+            <button id="prev-page" disabled><i class="fa-solid fa-chevron-left"></i></button>
+            <span id="page-numbers"></span> <!-- 动态生成页码 -->
+            <button id="next-page"><i class="fa-solid fa-chevron-right"></i></button>
+            <span class="page-jump">跳至 <input type="number" id="page-jump-input" min="1" style="width:60px;"> 页</span>
+        </div>
+
+
+            <!-- 新增个体详情模态框 -->
+        <div id="detail-modal" class="modal" style="display:none;">
+            <div class="modal-content">
+                <span class="close-modal">&times;</span>
+                <h3>个体详细信息</h3>
+                <div id="detail-content"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footerWrap">
+                <div class="footerLeft">
+                    <div class="logo">
+                        <i class="fa-solid fa-dna"></i>
+                        <h1>遗传改良信息服务平台</h1>
+                    </div>
+                    <p>面向科研项目的专业数据平台，提供奶牛遗传育种领域一体化服务</p>
+                </div>
+                <div class="footerGroup">
+                    <h3>快速链接</h3>
+                    <ul>
+                        <li><a href="index.html">首页</a></li>
+                        <li><a href="shuju.html">遗传评估数据</a></li>
+                        <li><a href="xuanzepingtai2.html">选择平台</a></li>
+                    </ul>
+                </div>
+                <div class="footerGroup">
+                    <h3>相关资源</h3>
+                    <ul>
+                        <li><a href="#">技术文档</a></li>
+                        <li><a href="#">API接口</a></li>
+                        <li><a href="#">数据标准</a></li>
+                        <li><a href="#">常见问题</a></li>
+                    </ul>
+                </div>
+                <div class="footerGroup">
+                    <h3>联系我们</h3>
+                    <ul>
+                        <li><i class="fa-solid fa-map-marker-alt"></i> 山东农业大学动物科技学院</li>
+                        <li><i class="fa-solid fa-phone"></i> 010-12345678</li>
+                        <li><i class="fa-solid fa-envelope"></i> ningchao@sdau.edu.cn</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">© 2026 遗传改良信息服务平台 版权所有</div>
+        </div>
+    </footer>
+
+    <!-- 模态框 -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="modal-title">详情</h3>
+                <button id="close-modal-btn" aria-label="关闭"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" id="modal-content">
+                <!-- 动态填充 -->
+            </div>
+            <div class="modal-footer">
+                <button id="modal-close-footer" class="btn btn-outline btn-sm">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+(function() {
+    // ========== 数据与状态 ==========
+    const rawData = [
+
+
+
+  { id: '37DZ12182930', farm: '德州视界', birthday: '2018-10-24', gender: '5', milk_gebv: 7.8, fat_gebv: -0.129226, protein_gebv: 9.72712, scs: 7.9877, persistency: 4.11805, fertility: -0.50465, udder: 2.87925, feet_legs: 0.151903 },
+  { id: '37DZ12182954', farm: '德州视界', birthday: '2018-10-29', gender: '3', milk_gebv: 6.77624, fat_gebv: 0.231398, protein_gebv: 6.63343, scs: 3.75251, persistency: 6.04592, fertility: 0.3517, udder: 1.82224, feet_legs: 0.16747 },
+  { id: '37DZ12182959', farm: '德州视界', birthday: '2018-10-29', gender: '5', milk_gebv: -0.972259, fat_gebv: 0.121, protein_gebv: 0.131536, scs: 7.94247, persistency: 7.25244, fertility: -1.43624, udder: 1.20282, feet_legs: 0.184942 },
+  { id: '37DZ12182975', farm: '德州视界', birthday: '2018-10-31', gender: '5', milk_gebv: -7.09666, fat_gebv: -0.0107971, protein_gebv: -7.22802, scs: 9.69653, persistency: 5.68425, fertility: 0.101799, udder: 0.481885, feet_legs: -0.0221471 },
+  { id: '37DZ12182978', farm: '德州视界', birthday: '2018-11-01', gender: '4', milk_gebv: -8.35371, fat_gebv: 0.0498219, protein_gebv: -7.20962, scs: 9.76684, persistency: 4.69609, fertility: 0.474199, udder: -2.67411, feet_legs: 0.0515194 },
+  { id: '37DZ12182980', farm: '德州视界', birthday: '2018-11-01', gender: '4', milk_gebv: 1.22775, fat_gebv: 0.195673, protein_gebv: 3.22304, scs: -1.88717, persistency: -3.2818, fertility: -0.984597, udder: 1.59938, feet_legs: 0.0282552 },
+  { id: '37DZ12182984', farm: '德州视界', birthday: '2018-11-02', gender: '3', milk_gebv: -11.8607, fat_gebv: -0.0538924, protein_gebv: -10.5714, scs: 5.64039, persistency: 2.53233, fertility: 0.32206, udder: -2.04553, feet_legs: 0.0137378 },
+  { id: '37DZ12182986', farm: '德州视界', birthday: '2018-11-02', gender: '4', milk_gebv: 3.32577, fat_gebv: 0.107844, protein_gebv: 3.41358, scs: 8.86284, persistency: 3.35325, fertility: -0.204553, udder: 4.61459, feet_legs: 0.11734 },
+  { id: '37DZ12183810', farm: '德州视界', birthday: '2018-11-07', gender: '2', milk_gebv: 0.729974, fat_gebv: -0.0403156, protein_gebv: 1.46992, scs: 1.72301, persistency: -1.40853, fertility: -0.659526, udder: 3.8929, feet_legs: 0.152177 },
+  { id: '37DZ12183812', farm: '德州视界', birthday: '2018-11-07', gender: '3', milk_gebv: -5.69055, fat_gebv: -0.211196, protein_gebv: -4.58809, scs: -0.0145688, persistency: -2.55233, fertility: -0.183498, udder: -0.933384, feet_legs: -0.156051 },
+  { id: '37DZ12183813', farm: '德州视界', birthday: '2018-11-07', gender: '2', milk_gebv: -3.20803, fat_gebv: 0.0159696, protein_gebv: -2.34199, scs: 7.54558, persistency: 1.68796, fertility: 0.0590261, udder: -1.73526, feet_legs: 0.0344827 },
+  { id: '37DZ12183815', farm: '德州视界', birthday: '2018-11-07', gender: '3', milk_gebv: 10.4648, fat_gebv: 0.0510895, protein_gebv: 10.9318, scs: 6.08648, persistency: 6.33035, fertility: 0.567173, udder: 5.28548, feet_legs: 0.373955 },
+  { id: '37DZ12183821', farm: '德州视界', birthday: '2018-11-08', gender: '5', milk_gebv: -3.37542, fat_gebv: 0.192777, protein_gebv: -4.19104, scs: 9.85389, persistency: 14.4468, fertility: 0.189876, udder: -6.31299, feet_legs: -0.0444701 },
+  { id: '37DZ12183822', farm: '德州视界', birthday: '2018-11-08', gender: '4', milk_gebv: 2.38223, fat_gebv: -0.113762, protein_gebv: 2.56988, scs: 8.89568, persistency: -1.98209, fertility: 0.634047, udder: -0.729539, feet_legs: 0.140756 },
+  { id: '37DZ12183830', farm: '德州视界', birthday: '2018-11-10', gender: '4', milk_gebv: -1.22742, fat_gebv: 0.0743747, protein_gebv: -0.399078, scs: 5.02703, persistency: 4.03849, fertility: -0.542451, udder: -0.48486, feet_legs: 0.103598 },
+  { id: '37DZ12183831', farm: '德州视界', birthday: '2018-11-10', gender: '4', milk_gebv: 2.5302, fat_gebv: 0.158033, protein_gebv: 2.76669, scs: 7.81643, persistency: 2.76439, fertility: 0.0962311, udder: -1.25275, feet_legs: 0.0626038 },
+  { id: '37DZ12183837', farm: '德州视界', birthday: '2018-11-11', gender: '5', milk_gebv: 10.1335, fat_gebv: -0.069121, protein_gebv: 10.1554, scs: 7.03903, persistency: 4.18383, fertility: 0.491712, udder: 2.23616, feet_legs: 0.154384 },
+  { id: '37DZ12183840', farm: '德州视界', birthday: '2018-11-12', gender: '3', milk_gebv: 12.1507, fat_gebv: 0.189086, protein_gebv: 12.2509, scs: 11.2897, persistency: 11.1332, fertility: 0.703137, udder: 4.15359, feet_legs: 0.278459 },
+  { id: '37DZ12183844', farm: '德州视界', birthday: '2018-11-12', gender: '3', milk_gebv: 6.63051, fat_gebv: -0.0539279, protein_gebv: 7.54269, scs: 9.16898, persistency: 2.38563, fertility: -0.416945, udder: 1.60698, feet_legs: 0.33982 },
+  { id: '37DZ12183845', farm: '德州视界', birthday: '2018-11-13', gender: '3', milk_gebv: -5.87952, fat_gebv: 0.00966308, protein_gebv: -3.92372, scs: 4.79402, persistency: 1.26641, fertility: 1.42756, udder: -2.39206, feet_legs: 0.0943638 },
+  { id: '37DZ12183854', farm: '德州视界', birthday: '2018-11-14', gender: '3', milk_gebv: 5.47816, fat_gebv: 0.160537, protein_gebv: 6.92976, scs: 10.3163, persistency: 9.68864, fertility: 0.32947, udder: -1.68514, feet_legs: 0.31223 },
+  { id: '37DZ12183856', farm: '德州视界', birthday: '2018-11-15', gender: '2', milk_gebv: 2.1913, fat_gebv: -0.453007, protein_gebv: 2.51291, scs: 3.07945, persistency: -0.863742, fertility: 0.331215, udder: -2.12215, feet_legs: 0.135938 },
+  { id: '37DZ12183865', farm: '德州视界', birthday: '2018-11-17', gender: '2', milk_gebv: -3.92505, fat_gebv: 0.00643523, protein_gebv: -3.34148, scs: -0.15612, persistency: -1.26369, fertility: 0.431415, udder: -2.27824, feet_legs: 0.0716909 },
+  { id: '37DZ12183866', farm: '德州视界', birthday: '2018-11-18', gender: '2', milk_gebv: 7.24361, fat_gebv: -0.0192408, protein_gebv: 8.43921, scs: 3.79954, persistency: -1.0729, fertility: -0.257358, udder: 1.78058, feet_legs: 0.0742572 },
+  { id: '37DZ12183872', farm: '德州视界', birthday: '2018-11-19', gender: '3', milk_gebv: 3.49968, fat_gebv: -0.202932, protein_gebv: 3.9344, scs: 3.30122, persistency: 2.6715, fertility: 0.587631, udder: 3.65342, feet_legs: 0.0876182 },
+  { id: '37DZ12183875', farm: '德州视界', birthday: '2018-11-20', gender: '4', milk_gebv: -1.47233, fat_gebv: -0.121681, protein_gebv: -2.75419, scs: 7.7614, persistency: 2.08499, fertility: 0.651566, udder: 1.31837, feet_legs: 0.027429 },
+  { id: '37DZ12183885', farm: '德州视界', birthday: '2018-11-25', gender: '5', milk_gebv: 11.3659, fat_gebv: 0.137678, protein_gebv: 12.2604, scs: 0.838757, persistency: -2.70188, fertility: -0.0925963, udder: 2.56866, feet_legs: -0.0171258 },
+  { id: '37DZ12183886', farm: '德州视界', birthday: '2018-11-25', gender: '2', milk_gebv: 2.86122, fat_gebv: -0.0109897, protein_gebv: 3.53177, scs: 10.6807, persistency: 6.71313, fertility: 0.336908, udder: 4.7424, feet_legs: 0.179383 },
+  { id: '37DZ12183888', farm: '德州视界', birthday: '2018-11-25', gender: '4', milk_gebv: -5.80879, fat_gebv: -0.431323, protein_gebv: -4.40957, scs: 4.16851, persistency: 2.90232, fertility: 1.07062, udder: 1.23617, feet_legs: -0.0627743 },
+  { id: '37DZ12183897', farm: '德州视界', birthday: '2018-12-09', gender: '3', milk_gebv: 9.26153, fat_gebv: 0.080372, protein_gebv: 8.18994, scs: 6.59376, persistency: 3.14831, fertility: 0.627559, udder: 1.15486, feet_legs: 0.280194 },
+  { id: '37DZ12183909', farm: '德州视界', birthday: '2018-12-14', gender: '4', milk_gebv: -1.12166, fat_gebv: 0.0694627, protein_gebv: -0.851831, scs: 3.937, persistency: 2.46088, fertility: -0.616491, udder: -2.86514, feet_legs: -0.030299 },
+  { id: '37DZ12190349', farm: '德州视界', birthday: '2019-06-09', gender: '3', milk_gebv: -3.37566, fat_gebv: -0.425608, protein_gebv: -3.9328, scs: -5.19258, persistency: -12.1423, fertility: -0.390453, udder: -5.29865, feet_legs: -0.202213 },
+  { id: '37DZ12190431', farm: '德州视界', birthday: '2019-06-23', gender: '3', milk_gebv: 7.41592, fat_gebv: -0.284136, protein_gebv: 7.65994, scs: -4.04409, persistency: -11.9236, fertility: -0.667222, udder: -4.23794, feet_legs: -0.150901 },
+  { id: '37DZ12190435', farm: '德州视界', birthday: '2019-06-25', gender: '3', milk_gebv: -1.45262, fat_gebv: -0.227681, protein_gebv: -1.11496, scs: -4.0332, persistency: -8.35219, fertility: 0.524992, udder: -5.97712, feet_legs: -0.0782989 },
+  { id: '37DZ12190457', farm: '德州视界', birthday: '2019-06-28', gender: '3', milk_gebv: -5.70293, fat_gebv: -0.417921, protein_gebv: -6.52985, scs: -0.687863, persistency: -4.72231, fertility: 0.231244, udder: -2.02032, feet_legs: -0.0692814 },
+  { id: '37DZ12190459', farm: '德州视界', birthday: '2019-06-28', gender: '3', milk_gebv: -3.44355, fat_gebv: -0.267121, protein_gebv: -3.82893, scs: -2.41303, persistency: -5.68707, fertility: -0.236798, udder: 1.71677, feet_legs: -0.106479 },
+  { id: '37DZ12190461', farm: '德州视界', birthday: '2019-06-28', gender: '4', milk_gebv: 0.640092, fat_gebv: -0.62194, protein_gebv: 0.822352, scs: -1.04412, persistency: -7.12983, fertility: -0.433511, udder: -5.36994, feet_legs: -0.12287 },
+  { id: '37DZ12190464', farm: '德州视界', birthday: '2019-06-28', gender: '3', milk_gebv: 11.0156, fat_gebv: -0.291968, protein_gebv: 10.9527, scs: -1.78594, persistency: -6.16259, fertility: -0.241998, udder: -0.286468, feet_legs: 0.0590322 },
+  { id: '37DZ12190499', farm: '德州视界', birthday: '2019-07-03', gender: '4', milk_gebv: 2.39085, fat_gebv: -0.250717, protein_gebv: 1.99823, scs: -3.06516, persistency: -7.31708, fertility: -0.366805, udder: -0.417701, feet_legs: -0.016739 },
+  { id: '37DZ12190520', farm: '德州视界', birthday: '2019-07-05', gender: '3', milk_gebv: -7.82708, fat_gebv: -0.501885, protein_gebv: -8.36365, scs: -1.02005, persistency: -2.10951, fertility: -0.15395, udder: -4.23089, feet_legs: -0.22893 }
+
+    ];
+
+    let filteredData = [...rawData];
+    let currentSort = { field: null, order: 'asc' };
+    let currentPage = 1;
+    const pageSize = 10;
+
+    // ========== 移动端菜单 ==========
+    const mobileBtn = document.getElementById('mobileBtn');
+    const closeBtn = document.getElementById('closeBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const menuOverlay = document.getElementById('menuOverlay');
+    const body = document.body;
+
+    function openMenu() {
+        mobileMenu.classList.add('show');
+        menuOverlay.classList.add('show');
+        body.style.overflow = 'hidden';
+        setTimeout(() => closeBtn.focus(), 350);
+    }
+
+    function closeMenu() {
+        mobileMenu.classList.remove('show');
+        menuOverlay.classList.remove('show');
+        body.style.overflow = '';
+        mobileBtn.focus();
+    }
+
+    if (mobileBtn && closeBtn && mobileMenu && menuOverlay) {
+        mobileBtn.addEventListener('click', openMenu);
+        closeBtn.addEventListener('click', closeMenu);
+        menuOverlay.addEventListener('click', closeMenu);
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && mobileMenu.classList.contains('show')) {
+                closeMenu();
+            }
+        });
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => setTimeout(closeMenu, 150));
+        });
+        let prevW = window.innerWidth;
+        window.addEventListener('resize', function() {
+            const curW = window.innerWidth;
+            if ((prevW <= 768 && curW > 768) || (prevW > 768 && curW <= 768)) {
+                if (mobileMenu.classList.contains('show')) closeMenu();
+            }
+            prevW = curW;
+        });
+    }
+
+    // ========== 模态框通用方法 ==========
+    const modalOverlay = document.getElementById('modal-overlay');
+    const modalTitle = document.getElementById('modal-title');
+    const modalContent = document.getElementById('modal-content');
+    const closeModalBtn = document.getElementById('close-modal-btn');
+    const modalCloseFooter = document.getElementById('modal-close-footer');
+
+    function openModal(title, content) {
+        modalTitle.textContent = title;
+        modalContent.innerHTML = content;
+        modalOverlay.classList.add('show');
+        body.style.overflow = 'hidden';
+    }
+
+    function closeModalFunc() {
+        modalOverlay.classList.remove('show');
+        body.style.overflow = '';
+    }
+
+    if (closeModalBtn) closeModalBtn.addEventListener('click', closeModalFunc);
+    if (modalCloseFooter) modalCloseFooter.addEventListener('click', closeModalFunc);
+    if (modalOverlay) {
+        modalOverlay.addEventListener('click', function(e) {
+            if (e.target === modalOverlay) closeModalFunc();
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && modalOverlay.classList.contains('show')) {
+                closeModalFunc();
+            }
+        });
+    }
+
+
+
+    // ========== 详情弹窗（仅基础信息 + 8个GEBV，两行） ==========
+    window.showDataDetails = function(id) {
+        // 从 rawData 中查找该个体
+        const item = rawData.find(d => d.id === id);
+        if (!item) {
+            openModal('错误', '<p>未找到该个体数据</p>');
+            return;
+        }
+
+        // 解构所有字段
+        const { farm, birthday, gender, milk_gebv, fat_gebv, protein_gebv, scs, persistency, fertility, udder, feet_legs } = item;
+
+        // 基础信息（四个）
+        const basicInfo = `
+            <div class="detail-item"><div class="detail-label">个体ID</div><div class="detail-value">${id}</div></div>
+            <div class="detail-item"><div class="detail-label">所属牧场</div><div class="detail-value">${farm}</div></div>
+            <div class="detail-item"><div class="detail-label">出生日期</div><div class="detail-value">${birthday}</div></div>
+            <div class="detail-item"><div class="detail-label">胎次</div><div class="detail-value">${gender}</div></div>
+        `;
+
+        // 8个GEBV，分两行（每行4个）
+        const gebvItems = [
+            { label: '初产日龄', value: milk_gebv },
+            { label: '初配日龄', value: fat_gebv },
+            { label: '空怀天数', value: protein_gebv },
+            { label: '首末次配种间隔', value: scs },
+            { label: '重复配种次数', value: persistency },
+            { label: '产犊间隔', value: fertility },
+            { label: '产后首配', value: udder },
+            { label: '妊娠长度', value: feet_legs }
+        ];
+
+        // 生成GEBV的HTML
+        const gebvHtml = gebvItems.map(item => `
+            <div class="detail-item">
+                <div class="detail-label">${item.label}</div>
+                <div class="detail-value accent">${item.value}</div>
+            </div>
+        `).join('');
+
+        const content = `
+            <div style="margin-bottom:24px;">
+                <h4 style="font-weight:700;margin-bottom:12px;color:#222;border-left:4px solid var(--clr-green);padding-left:10px;">个体基础信息</h4>
+                <div class="detail-grid" style="grid-template-columns: repeat(4, 1fr);">
+                    ${basicInfo}
+                </div>
+            </div>
+            <div>
+                <h4 style="font-weight:700;margin-bottom:12px;color:#222;border-left:4px solid var(--clr-green);padding-left:10px;">各性状基因组育种值GEBV</h4>
+                <div class="detail-grid" style="grid-template-columns: repeat(4, 1fr);">
+                    ${gebvHtml}
+                </div>
+            </div>
+        `;
+
+        openModal('个体 ' + id + ' 遗传评估详情', content);
+    };
+
+
+
+    // ========== 表格渲染与分页 ==========
+    function renderTable() {
+        const start = (currentPage - 1) * pageSize;
+        const pageData = filteredData.slice(start, start + pageSize);
+        const tbody = document.getElementById('result-table-body');
+        if (!tbody) return;
+        tbody.innerHTML = pageData.map(item => `
+            <tr>
+                <td>${item.id}</td>
+                <td>${item.farm}</td>
+                <td>${item.birthday}</td>
+                <td>${item.gender}</td>
+                <td><button class="btn-link" onclick="showDataDetails('${item.id}')">详情</button></td>
+            </tr>
+        `).join('');
+        document.getElementById('result-count').textContent = `共 ${filteredData.length} 条记录`;
+        renderPagination();
+    }
+
+    function renderPagination() {
+        const totalPages = Math.ceil(filteredData.length / pageSize) || 1;
+        const pageNumbers = document.getElementById('page-numbers');
+        if (!pageNumbers) return;
+        let html = '';
+        for (let i = 1; i <= totalPages; i++) {
+            html += `<button class="${i === currentPage ? 'active' : ''}" data-page="${i}">${i}</button>`;
+        }
+        pageNumbers.innerHTML = html;
+        document.getElementById('prev-page').disabled = currentPage === 1;
+        document.getElementById('next-page').disabled = currentPage === totalPages;
+        const jumpInput = document.getElementById('page-jump-input');
+        if (jumpInput) jumpInput.value = currentPage;
+    }
+
+    // ========== 排序 ==========
+    function sortData(field) {
+        if (currentSort.field === field) {
+            currentSort.order = currentSort.order === 'asc' ? 'desc' : 'asc';
+        } else {
+            currentSort.field = field;
+            currentSort.order = 'asc';
+        }
+        filteredData.sort((a, b) => {
+            const valA = a[field];
+            const valB = b[field];
+            if (typeof valA === 'string') {
+                return currentSort.order === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
+            } else {
+                return currentSort.order === 'asc' ? valA - valB : valB - valA;
+            }
+        });
+        currentPage = 1;
+        renderTable();
+        updateSortIcons();
+    }
+
+    function updateSortIcons() {
+        document.querySelectorAll('.sort-icon').forEach(icon => {
+            const th = icon.parentElement;
+            const field = th.dataset.sort;
+            icon.className = 'sort-icon fa-solid fa-sort';
+            if (currentSort.field === field) {
+                icon.className = `sort-icon fa-solid fa-sort-${currentSort.order === 'asc' ? 'up' : 'down'}`;
+            }
+        });
+    }
+
+    // ========== 筛选 ==========
+    function applyFilters() {
+        const farm = document.getElementById('farm-select').value;
+        const genderSelect = document.getElementById('gender-select');
+        const gender = genderSelect ? genderSelect.value : 'all';
+        const milkMin = parseFloat(document.getElementById('gebv-milk-min')?.value) || -Infinity;
+        const milkMax = parseFloat(document.getElementById('gebv-milk-max')?.value) || Infinity;
+        const idSearch = document.getElementById('individual-id').value.trim().toLowerCase();
+
+        filteredData = rawData.filter(item => {
+            if (farm !== 'all' && item.farm !== farm) return false;
+            if (gender !== 'all' && item.gender !== gender) return false;
+            if (item.milk_gebv < milkMin || item.milk_gebv > milkMax) return false;
+            if (idSearch && !item.id.toLowerCase().includes(idSearch)) return false;
+            return true;
+        });
+        currentPage = 1;
+        renderTable();
+    }
+
+    // ========== 导出 CSV（修改列） ==========
+    function exportToCSV() {
+        const headers = ['个体ID', '牧场名称', '出生日期', '胎次', '初产日龄GEBV', '初配日龄GEBV', '空怀天数GEBV', '首末次配种间隔GEBV', '重复配种次数GEBV', '产犊间隔GEBV', '产后首配GEBV', '妊娠长度GEBV'];
+        const rows = filteredData.map(item => [
+            item.id, item.farm, item.birthday, item.gender,
+            item.milk_gebv, item.fat_gebv, item.protein_gebv, item.scs,
+            item.persistency, item.fertility, item.udder, item.feet_legs
+        ]);
+        let csvContent = headers.join(',') + '\n';
+        rows.forEach(row => csvContent += row.join(',') + '\n');
+        const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `遗传数据_${new Date().toISOString().slice(0,10)}.csv`;
+        link.click();
+    }
+
+    // ========== 查询表单提交与重置 ==========
+    const dataQueryForm = document.getElementById('data-query-form');
+    if (dataQueryForm) {
+        dataQueryForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            applyFilters();
+        });
+
+        const resetAllBtn = document.getElementById('reset-all-btn');
+        if (resetAllBtn) {
+            resetAllBtn.addEventListener('click', function() {
+                dataQueryForm.reset();
+                applyFilters();
+            });
+        }
+    }
+
+    // ========== 导出按钮 ==========
+    const exportDataBtn = document.getElementById('export-data-btn');
+    if (exportDataBtn) {
+        exportDataBtn.addEventListener('click', exportToCSV);
+    }
+
+
+
+    // ========== 分页、排序事件绑定 ==========
+    const paginationContainer = document.getElementById('pagination-container');
+    if (paginationContainer) {
+        paginationContainer.addEventListener('click', function(e) {
+            if (e.target.tagName === 'BUTTON' && e.target.dataset.page) {
+                currentPage = parseInt(e.target.dataset.page);
+                renderTable();
+            }
+        });
+    }
+    document.getElementById('prev-page')?.addEventListener('click', function() {
+        if (currentPage > 1) { currentPage--; renderTable(); }
+    });
+    document.getElementById('next-page')?.addEventListener('click', function() {
+        const totalPages = Math.ceil(filteredData.length / pageSize);
+        if (currentPage < totalPages) { currentPage++; renderTable(); }
+    });
+    const pageJumpInput = document.getElementById('page-jump-input');
+    if (pageJumpInput) {
+        pageJumpInput.addEventListener('change', function() {
+            const page = parseInt(this.value);
+            const totalPages = Math.ceil(filteredData.length / pageSize);
+            if (!isNaN(page) && page >= 1 && page <= totalPages) {
+                currentPage = page;
+                renderTable();
+            }
+        });
+    }
+
+    document.querySelectorAll('th[data-sort]').forEach(th => {
+        th.addEventListener('click', function() {
+            sortData(this.dataset.sort);
+        });
+        th.style.cursor = 'pointer';
+    });
+
+    // ========== 初始渲染 ==========
+    renderTable();
+
+    // ========== 工具函数 ==========
+    function getRandomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+})();
+</script>
+</body>
+</html>
